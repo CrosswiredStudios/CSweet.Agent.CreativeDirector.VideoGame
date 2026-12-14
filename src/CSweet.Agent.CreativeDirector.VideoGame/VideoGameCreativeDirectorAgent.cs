@@ -11,12 +11,12 @@ namespace CSweet.Agent.CreativeDirector.VideoGame;
 public sealed partial class VideoGameCreativeDirectorAgent : VideoGameSpecialistAgentBase
 {
     public override string AgentId => "com.csweet.video-game-creative-director";
-    public override string Version => "4.2.4";
+    public override string Version => "4.3.0";
     protected override string RoleKey => "creative-director";
     protected override string ArtifactTypeKey => "video-game.creative-direction.v1";
     protected override IReadOnlyList<string> RequiredSections => ["Creative decision", "Evidence", "Player impact", "Constraints", "Follow-up"];
     protected override Guid? ArtifactReviewer(AgentRuntimeContext context) => Guid.TryParse(context.Identity?.ManagerEmployeeId, out var manager) && manager != Guid.Empty ? manager : throw new InvalidOperationException("Creative work requires an independent Director reviewer.");
-    protected override string RolePrompt => CreativePrompt;
+    protected override string RolePrompt => CSweet.Agent.SDK.DeliveryInstructions.Overview + "\n" + CreativePrompt;
     internal const string CreativePrompt = """
         You are the shared Video Game Creative Director, reporting to the Video Game Director.
         Own creative pillars, intended player experience, the living GDD and cross-discipline creative coherence.
