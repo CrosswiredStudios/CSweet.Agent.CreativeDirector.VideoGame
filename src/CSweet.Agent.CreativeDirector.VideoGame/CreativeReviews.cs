@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CSweet.Agent.SDK;
+using CSweet.WorkManagement.Contracts;
 using CrosswiredStudios.VideoGame.AgentKit;
 using CrosswiredStudios.VideoGame.ProductionReview;
 
@@ -54,9 +55,10 @@ public sealed partial class VideoGameCreativeDirectorAgent
             }
             catch (CreativeReviewContractException)
             {
-                // Kept verbatim: the Director's bounded retry recognizes exactly this text. The specific reason is
-                // in the correction requests recorded on this agent's model calls.
-                return AgentCoordinationTurnResult.Blocked("Creative review did not return actionable, consistent findings.");
+                // Only a local generation failure qualifies. Missing inputs and authority stay blocked.
+                return AgentCoordinationTurnResult.Blocked("Creative review did not return actionable, consistent findings.",
+                    new("video-game.creative-review.failure.v1", "1.0", input.Sha256, 1, true,
+                        JsonSerializer.SerializeToElement(new { request = input, code = WorkExecutionDiagnostics.DraftCorrectionRequired }, Json)));
             }
             stored = await new RevisionSafeProjectState(context.Platform).MergeAsync<CreativeReviewResult>(key,
                 "video-game.creative-review.v1", 1, prior => prior ?? result!,
