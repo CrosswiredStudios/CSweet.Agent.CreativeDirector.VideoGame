@@ -11,10 +11,9 @@ namespace CSweet.Agent.CreativeDirector.VideoGame;
 public sealed partial class VideoGameCreativeDirectorAgent : VideoGameSpecialistAgentBase
 {
     public override string AgentId => "com.csweet.video-game-creative-director";
-    public override string Version => "4.3.1";
+    public override string Version => "4.3.2";
     protected override string RoleKey => "creative-director";
     protected override string ArtifactTypeKey => "video-game.creative-direction.v1";
-    protected override IReadOnlyList<string> RequiredSections => ["Creative decision", "Evidence", "Player impact", "Constraints", "Follow-up"];
     protected override Guid? ArtifactReviewer(AgentRuntimeContext context) => Guid.TryParse(context.Identity?.ManagerEmployeeId, out var manager) && manager != Guid.Empty ? manager : throw new InvalidOperationException("Creative work requires an independent Director reviewer.");
     protected override string RolePrompt => CSweet.Agent.SDK.DeliveryInstructions.Overview + "\n" + CreativePrompt;
     internal const string CreativePrompt = """
